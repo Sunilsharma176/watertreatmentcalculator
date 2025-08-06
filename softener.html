@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Water Softener Resin Calculator</title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body class="bg-gray-100 text-gray-800">
+  <div class="max-w-xl mx-auto p-6 mt-10 bg-white rounded-xl shadow-md">
+    <h1 class="text-2xl font-bold mb-4 text-center">Water Softener Resin Calculator</h1>
+
+    <label class="block mb-2 font-semibold">1. Daily Water Requirement (liters):</label>
+    <input type="number" id="waterRequired" class="w-full mb-4 p-2 border rounded" placeholder="उदाहरण: 10000">
+
+    <label class="block mb-2 font-semibold">2. Hardness (ppm):</label>
+    <input type="number" id="hardness" class="w-full mb-4 p-2 border rounded" placeholder="उदाहरण: 500">
+
+    <label class="block mb-2 font-semibold">3. Resin Capacity (liters of water per liter resin):</label>
+    <input type="number" id="resinCapacity" class="w-full mb-4 p-2 border rounded" placeholder="उदाहरण: 30000">
+
+    <label class="block mb-2 font-semibold">4. Working Days:</label>
+    <input type="number" id="workingDays" class="w-full mb-4 p-2 border rounded" placeholder="उदाहरण: 30">
+
+    <button onclick="calculateSoftener()" class="w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700">Calculate</button>
+    <button onclick="downloadSoftenerPDF()" class="w-full bg-green-600 text-white py-2 mt-4 rounded hover:bg-green-700">Download PDF</button>
+
+    <div id="result" class="mt-6 text-lg font-semibold text-green-700"></div>
+  </div>
+
+  <script>
+    let resultText = '';
+
+    function calculateSoftener() {
+      const waterRequired = parseFloat(document.getElementById('waterRequired').value);
+      const hardness = parseFloat(document.getElementById('hardness').value);
+      const resinCapacity = parseFloat(document.getElementById('resinCapacity').value);
+      const workingDays = parseFloat(document.getElementById('workingDays').value);
+
+      if (isNaN(waterRequired) || isNaN(hardness) || isNaN(resinCapacity) || isNaN(workingDays)) {
+        document.getElementById('result').innerText = 'कृपया सभी मान सही से भरें।';
+        resultText = '';
+        return;
+      }
+
+      const totalWater = waterRequired * workingDays;
+      const grains = totalWater * hardness * 0.05841;
+      const resinRequired = grains / resinCapacity;
+
+      resultText = `आपको लगभग ${resinRequired.toFixed(2)} लीटर Resin की आवश्यकता होगी।`;
+      document.getElementById('result').innerText = resultText;
+    }
+
+    function downloadSoftenerPDF() {
+      if (!resultText) {
+        alert("कृपया पहले कैलकुलेशन करें।");
+        return;
+      }
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(16);
+      doc.text("Water Softener Resin Calculator Report", 20, 20);
+
+      doc.setFontSize(12);
+      doc.setFont("helvetica", "normal");
+      doc.text(`Water Requirement: ${document.getElementById('waterRequired').value} liters`, 20, 40);
+      doc.text(`Hardness: ${document.getElementById('hardness').value} ppm`, 20, 50);
+      doc.text(`Resin Capacity: ${document.getElementById('resinCapacity').value}`, 20, 60);
+      doc.text(`Working Days: ${document.getElementById('workingDays').value}`, 20, 70);
+      doc.text(`\nResult: ${resultText}`, 20, 90);
+
+      doc.save("Water_Softener_Resin_Report.pdf");
+    }
+  </script>
+</body>
+</html>
